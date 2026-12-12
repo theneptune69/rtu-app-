@@ -1,5 +1,5 @@
 const CACHE_NAME = 'rtu-cse-v1';
-const ASSETS = ['./', './index.html', './manifest.json'];
+const ASSETS = ['./', './Index.html', './manifest.json'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
