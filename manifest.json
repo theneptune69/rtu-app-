@@ -1,7 +1,7 @@
 {
   "name": "RTU CSE Companion",
   "short_name": "RTU CSE",
-  "start_url": "./index.html",
+  "start_url": "./Index.html",
   "display": "standalone",
   "background_color": "#0f1117",
   "theme_color": "#0f1117",
