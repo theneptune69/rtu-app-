@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RTU CSE Companion — Prince</title>
+
+  <!-- PWA & Mobile Meta -->
+  <meta name="theme-color" content="#f5ede8" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="RTU CSE" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23d8b4fe'/%3E%3Cstop offset='100%25' stop-color='%23f9a8d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='120' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='180' fill='%231e1b2e'%3ERTU%3C/text%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-base: #f7f1ec;
+      --text-main: #1f1d2b;
+      --text-soft: #6e6a7c;
+      --glass-bg: rgba(255, 255, 255, 0.56);
+      --glass-bg-strong: rgba(255, 255, 255, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.85);
+      --glass-shadow: 0 12px 32px rgba(135, 114, 148, 0.10), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+      --btn-glass: linear-gradient(135deg, rgba(255,255,255,0.82), rgba(255,255,255,0.45));
+      --ok-bg: rgba(167, 243, 208, 0.45);
+      --ok-text: #0f766e;
+      --warn-bg: rgba(254, 215, 170, 0.55);
+      --warn-text: #b45309;
+      --danger-bg: rgba(254, 205, 211, 0.55);
+      --danger-text: #be123c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(233, 213, 255, 0.72) 0%, transparent 45%),
+        radial-gradient(circle at 88% 18%, rgba(253, 224, 208, 0.82) 0%, transparent 48%),
+        radial-gradient(circle at 75% 75%, rgba(207, 250, 254, 0.65) 0%, transparent 50%),
+        radial-gradient(circle at 20% 85%, rgba(252, 231, 243, 0.72) 0%, transparent 50%),
+        var(--bg-base);
+      background-attachment: fixed;
+      padding: 18px 16px 128px;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    /* Top Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .brand-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-soft);
+      margin-top: 2px;
+    }
+
+    .header-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .glass-pill {
+      background: var(--btn-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 4px 14px rgba(135, 114, 148, 0.08), inset 0 1px 0 rgba(255,255,255,0.9);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .dot-live {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+    }
+
+    /* Hero Orb Card */
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      border-radius: 28px;
+      padding: 28px 20px 24px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .aura-orb {
+      width: 124px;
+      height: 124px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%,
+        rgba(255, 255, 255, 0.92) 0%,
+        rgba(216, 180, 254, 0.78) 32%,
+        rgba(165, 243, 252, 0.65) 64%,
+        rgba(253, 186, 116, 0.55) 100%);
+      box-shadow:
+        0 14px 36px rgba(192, 132, 252, 0.28),
+        inset -8px -10px 22px rgba(168, 85, 247, 0.22),
+        inset 8px 8px 18px rgba(255, 255, 255, 0.95);
+      animation: floatOrb 6s ease-in-out infinite;
+    }
+
+    @keyframes floatOrb {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-6px) scale(1.03); }
+    }
+
+    .hero-greeting {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 2rem;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      color: var(--text-main);
+      line-height: 1.15;
+    }
+
+    .hero-status {
+      font-size: 0.86rem;
+      color: var(--text-soft);
+      margin-top: 6px;
+      font-weight: 500;
+    }
+
+    .hero-progress-track {
+      height: 10px;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 999px;
+      margin: 16px auto 10px;
+      max-width: 340px;
+      overflow: hidden;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .hero-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #99f6e4, #c4b5fd, #fbcfe8);
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hero-meta {
+      font-size: 0.78rem;
+      color: var(--text-soft);
+    }
+
+    /* Segmented Glass Tabs */
+    .tab-bar {
+      display: flex;
+      gap: 6px;
+      padding: 6px;
+      background: rgba(255, 255, 255, 0.48);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      margin-bottom: 18px;
+      overflow-x: auto;
+      box-shadow: 0 6px 20px rgba(135, 114, 148, 0.06);
+    }
+
+    .tab-bar::-webkit-scrollbar { display: none; }
+
+    .seg-btn {
+      flex: 1;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-soft);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--glass-bg-strong);
+      color: var(--text-main);
+      border-color: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 4px 12px rgba(135, 114, 148, 0.12);
+    }
+
+    /* Subject Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      border-radius: 22px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.18s ease;
+    }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .card-code {
+      font-size: 0.75rem;
+      color: var(--text-soft);
+      margin-top: 2px;
+    }
+
+    .pct-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-top: 8px;
+    }
+
+    .pct-big {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .pct-sub {
+      font-size: 0.78rem;
+      color: var(--text-soft);
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+
+    .chip-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .chip-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .chip-danger { background: var(--danger-bg); color: var(--danger-text); }
+
+    /* Glossy Glass Buttons */
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .glass-btn {
+      flex: 1;
+      background: var(--btn-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 4px 12px rgba(135, 114, 148, 0.08), inset 0 1px 0 rgba(255,255,255,1);
+      color: var(--text-main);
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .glass-btn:active {
+      transform: scale(0.96);
+    }
+
+    .glass-btn.present:hover { background: rgba(209, 250, 229, 0.75); }
+    .glass-btn.absent:hover { background: rgba(254, 226, 226, 0.75); }
+    .glass-btn.undo { flex: 0 0 auto; padding: 8px 12px; color: var(--text-soft); }
+
+    /* Inputs & Textareas */
+    .glass-input, .glass-textarea {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      border-radius: 16px;
+      padding: 11px 14px;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      outline: none;
+      margin-top: 8px;
+    }
+
+    .glass-input::placeholder, .glass-textarea::placeholder {
+      color: #8f8a9e;
+    }
+
+    /* Lab Checklist */
+    .lab-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      margin-top: 8px;
+      cursor: pointer;
+    }
+
+    .lab-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #a855f7;
+      margin-top: 2px;
+    }
+
+    .lab-item.done span {
+      text-decoration: line-through;
+      color: var(--text-soft);
+    }
+
+    /* AI Response Box */
+    .ai-output {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      font-size: 0.86rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      color: var(--text-main);
+    }
+
+    /* Floating Bottom Ask Bar */
+    .floating-ask {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 728px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 12px 32px rgba(116, 96, 130, 0.16);
+      border-radius: 999px;
+      padding: 6px 8px 6px 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 50;
+    }
+
+    .floating-ask input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 0.86rem;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .spark-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.9);
+      background: linear-gradient(135deg, #d8b4fe, #93c5fd, #fbcfe8);
+      color: #1f1d2b;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(168, 85, 247, 0.25);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div>
+      <div class="brand-title">Hii Prince 👋</div>
+      <div class="brand-sub">RTU CSE • Semester 1</div>
+    </div>
+    <div class="header-pills">
+      <span class="glass-pill">🎯 Target: 75%</span>
+      <span class="glass-pill"><span class="dot-live"></span><span id="header-tab-label">Attendance</span></span>
+    </div>
+  </header>
+
+  <!-- Calm Hero Card -->
+  <section class="hero-card">
+    <div class="aura-orb"></div>
+    <h1 class="hero-greeting" id="dynamic-greeting">Good morning, Prince!</h1>
+    <div class="hero-status" id="hero-status">Attendance: 0% • Ready to log classes</div>
+    <div class="hero-progress-track">
+      <div class="hero-progress-fill" id="hero-progress-fill"></div>
+    </div>
+    <div class="hero-meta" id="hero-meta">Overall: 0 / 0 classes logged</div>
+  </section>
+
+  <!-- Navigation Pills -->
+  <nav class="tab-bar">
+    <button class="seg-btn active" onclick="switchTab('attendance', 'Attendance', this)">Attendance</button>
+    <button class="seg-btn" onclick="switchTab('pyq', 'PYQs & Notes', this)">PYQs & Notes</button>
+    <button class="seg-btn" onclick="switchTab('labs', 'Lab Files', this)">Lab Files</button>
+    <button class="seg-btn" onclick="switchTab('ai', 'Gemini AI', this)">Gemini AI</button>
+  </nav>
+
+  <!-- TAB 1: ATTENDANCE -->
+  <main id="tab-attendance">
+    <div class="cards-grid" id="subject-grid"></div>
+  </main>
+
+  <!-- TAB 2: PYQs & NOTES -->
+  <main id="tab-pyq" class="hidden">
+    <div class="glass-card" style="margin-bottom: 14px;">
+      <div>
+        <div class="card-title">Save RTU PYQs & Quick Notes</div>
+        <div class="card-code">Stored offline in your phone browser</div>
+      </div>
+      <input type="text" id="pyq-subject" class="glass-input" placeholder="Subject & Unit (e.g., Digital Electronics • Unit 2 K-Maps)" />
+      <textarea id="pyq-text" rows="3" class="glass-textarea" placeholder="Write repeated RTU exam question, formula, or C program note..."></textarea>
+      <div class="btn-row">
+        <button class="glass-btn present" onclick="addPyq()">✨ Save Note</button>
+      </div>
+    </div>
+    <div class="cards-grid" id="pyq-list"></div>
+  </main>
+
+  <!-- TAB 3: LAB PRACTICALS CHECKLIST -->
+  <main id="tab-labs" class="hidden">
+    <div class="cards-grid" id="labs-grid"></div>
+  </main>
+
+  <!-- TAB 4: GEMINI AI ASSISTANT -->
+  <main id="tab-ai" class="hidden">
+    <div class="glass-card">
+      <div>
+        <div class="card-title">Gemini Study Companion</div>
+        <div class="card-code">Paste your free Google AI Studio key once to ask RTU syllabus doubts</div>
+      </div>
+      <input type="password" id="gemini-key" class="glass-input" placeholder="Paste AIzaSy... API Key" />
+      <div class="btn-row">
+        <button class="glass-btn present" onclick="saveKey()">Save Key</button>
+        <button class="glass-btn" onclick="exportBackup()">Export Backup</button>
+      </div>
+      <div id="key-status" class="card-code"></div>
+
+      <textarea id="ai-prompt" rows="3" class="glass-textarea" placeholder="Ask anything: e.g., Explain K-Map minimization with an RTU 10-mark example..."></textarea>
+      <div class="btn-row">
+        <button class="glass-btn present" onclick="askGemini()">✦ Ask Gemini</button>
+      </div>
+      <div id="ai-response" class="ai-output hidden"></div>
+    </div>
+  </main>
+
+  <!-- Floating Quick-Ask Bar -->
+  <div class="floating-ask">
+    <input type="text" id="quick-ask-input" placeholder="Ask Gemini about RTU syllabus or PYQs..." onkeydown="if(event.key==='Enter') quickAsk()" />
+    <button class="spark-btn" onclick="quickAsk()" title="Ask Gemini">✦</button>
+  </div>
+
+  <script>
+    const DEFAULT_SUBJECTS = [
+      { id: 'c_prog', name: 'Programming in C', code: 'CDLC101 • Theory + Lab', attended: 0, total: 0, history: [] },
+      { id: 'math', name: 'Engineering Maths-I', code: 'CDLC103 • Theory', attended: 0, total: 0, history: [] },
+      { id: 'chem', name: 'Engineering Chemistry', code: 'CDLC102 • Theory + Lab', attended: 0, total: 0, history: [] },
+      { id: 'de', name: 'Digital Electronics', code: 'CDLC104 • Theory + Lab', attended: 0, total: 0, history: [] },
+      { id: 'foc', name: 'Fundamentals of Computers', code: 'Theory', attended: 0, total: 0, history: [] },
+      { id: 'cyber', name: 'Cyber Security & Ethical Hacking', code: 'Theory', attended: 0, total: 0, history: [] },
+      { id: 'comm', name: 'Communication Skills', code: 'Theory + Lab', attended: 0, total: 0, history: [] }
+    ];
+
+    const DEFAULT_LABS = [
+      {
+        title: 'C Programming Lab',
+        code: 'Practical File & Viva',
+        items: [
+          { text: 'Operators, Swap & Quadratic Roots Programs', done: false },
+          { text: 'Loops: Prime, Fibonacci & Pattern Printing', done: false },
+          { text: '1D & 2D Matrix Addition / Multiplication', done: false },
+          { text: 'Strings, Functions & Recursion Programs', done: false },
+          { text: 'Pointers, Structures & File Handling', done: false }
+        ]
+      },
+      {
+        title: 'Engineering Chemistry Lab',
+        code: 'CDLC102 • Experiments',
+        items: [
+          { text: 'Hardness of Water by EDTA Method', done: false },
+          { text: 'Alkalinity & Dissolved Oxygen Determination', done: false },
+          { text: 'Proximate Analysis of Coal', done: false },
+          { text: 'Viscosity & Flash/Fire Point of Lubricant', done: false }
+        ]
+      },
+      {
+        title: 'Digital Electronics Lab',
+        code: 'CDLC104 • Logic Gates & Circuits',
+        items: [
+          { text: 'Verification of Basic & Universal Logic Gates', done: false },
+          { text: 'Half Adder, Full Adder & Subtractor Circuits', done: false },
+          { text: 'Multiplexer (4:1) & Demultiplexer Verification', done: false },
+          { text: 'Flip-Flops (SR, JK, D, T) Truth Tables', done: false }
+        ]
+      }
+    ];
+
+    let subjects = JSON.parse(localStorage.getItem('rtu_subjects')) || DEFAULT_SUBJECTS;
+    let pyqs = JSON.parse(localStorage.getItem('rtu_pyqs')) || [];
+    let labs = JSON.parse(localStorage.getItem('rtu_labs')) || DEFAULT_LABS;
+
+    function saveAll() {
+      localStorage.setItem('rtu_subjects', JSON.stringify(subjects));
+      localStorage.setItem('rtu_pyqs', JSON.stringify(pyqs));
+      localStorage.setItem('rtu_labs', JSON.stringify(labs));
+    }
+
+    function updateGreeting() {
+      const hr = new Date().getHours();
+      let greet = 'Good evening, Prince!';
+      if (hr < 12) greet = 'Good morning, Prince!';
+      else if (hr < 17) greet = 'Good afternoon, Prince!';
+      document.getElementById('dynamic-greeting').textContent = greet;
+    }
+
+    function getStatusInfo(att, tot) {
+      if (tot === 0) {
+        return { text: 'Tap + Present to start', cls: 'chip-ok' };
+      }
+      const pct = (att / tot) * 100;
+      if (pct >= 75) {
+        const bunk = Math.floor((att - 0.75 * tot) / 0.75);
+        return bunk > 0
+          ? { text: `✨ Safe to miss ${bunk} class${bunk > 1 ? 'es' : ''}`, cls: 'chip-ok' }
+          : { text: '🌿 On track • Don’t miss next', cls: 'chip-warn' };
+      } else {
+        const need = Math.ceil((0.75 * tot - att) / 0.25);
+        return { text: `⚠️ Need ${need} class${need > 1 ? 'es' : ''}`, cls: 'chip-danger' };
+      }
+    }
+
+    function mark(id, isPresent) {
+      const sub = subjects.find(s => s.id === id);
+      if (!sub) return;
+      sub.total += 1;
+      if (isPresent) sub.attended += 1;
+      sub.history.push(isPresent ? 1 : 0);
+      saveAll();
+      renderAttendance();
+    }
+
+    function undo(id) {
+      const sub = subjects.find(s => s.id === id);
+      if (!sub || sub.history.length === 0) return;
+      const last = sub.history.pop();
+      sub.total+= 1;
+      if (isPresent) sub.attended += 1;
+      sub.history.push(isPresent ? 1 : 0);
+      saveAll();
+      renderAttendance();
+    }
+
+    function undo(id) {
+      const sub = subjects.find(s => s.id === id);
+      if (!sub || sub.history.length === 0) return;
+      const last = sub.history.pop();
+      sub.total -= 1;
+      sub.attended -= last;
+      saveAll();
+      renderAttendance();
+    }
+
+    function renderAttendance() {
+      const grid = document.getElementById('subject-grid');
+      grid.innerHTML = '';
+      let totAtt = 0, totCls = 0;
+
+      subjects.forEach(s => {
+        totAtt += s.attended;
+        totCls += s.total;
+        const pct = s.total === 0 ? 0 : Math.round((s.attended / s.total) * 100);
+        const info = getStatusInfo(s.attended, s.total);
+
+        const card = document.createElement('div');
+        card.className = 'glass-card';
+        card.innerHTML = `
+          <div>
+            <div class="card-title">${s.name}</div>
+            <div class="card-code">${s.code}</div>
+            <div class="pct-row">
+              <span class="pct-big">${s.total === 0 ? '--' : pct + '%'}</span>
+              <span class="pct-sub">${s.attended} / ${s.total} classes</span>
+            </div>
+          </div>
+          <div class="status-chip ${info.cls}">${info.text}</div>
+          <div class="btn-row">
+            <button class="glass-btn present" onclick="mark('${s.id}', true)">+ Present</button>
+            <button class="glass-btn absent" onclick="mark('${s.id}', false)">+ Absent</button>
+            <button class="glass-btn undo" onclick="undo('${s.id}')" title="Undo">↺</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      const overall = totCls === 0 ? 0 : ((totAtt / totCls) * 100).toFixed(1);
+      const overallNum = parseFloat(overall);
+      document.getElementById('hero-progress-fill').style.width = `${Math.min(100, overallNum)}%`;
+
+      if (totCls === 0) {
+        document.getElementById('hero-status').textContent = 'Attendance: 0% • Log your first class below';
+        document.getElementById('hero-meta').textContent = 'Overall: 0 / 0 classes logged';
+      } else if (overallNum >= 75) {
+        const safeBunk = Math.floor((totAtt - 0.75 * totCls) / 0.75);
+        document.getElementById('hero-status').textContent = `Attendance: ${overall}% • You are on track`;
+        document.getElementById('hero-meta').textContent = `Overall: ${totAtt} / ${totCls} classes • Safe to miss ${safeBunk} class${safeBunk === 1 ? '' : 'es'}`;
+      } else {
+        const needMore = Math.ceil((0.75 * totCls - totAtt) / 0.25);
+        document.getElementById('hero-status').textContent = `Attendance: ${overall}% • Slightly below 75%`;
+        document.getElementById('hero-meta').textContent = `Overall: ${totAtt} / ${totCls} classes • Attend next ${needMore} class${needMore === 1 ? '' : 'es'}`;
+      }
+    }
+
+    function renderLabs() {
+      const grid = document.getElementById('labs-grid');
+      grid.innerHTML = labs.map((lab, lIdx) => `
+        <div class="glass-card">
+          <div>
+            <div class="card-title">${lab.title}</div>
+            <div class="card-code">${lab.code}</div>
+            <div style="margin-top:10px;">
+              ${lab.items.map((item, iIdx) => `
+                <label class="lab-item ${item.done ? 'done' : ''}">
+                  <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleLab(${lIdx}, ${iIdx})" />
+                  <span style="font-size:0.83rem; line-height:1.35;">${item.text}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleLab(lIdx, iIdx) {
+      labs[lIdx].items[iIdx].done = !labs[lIdx].items[iIdx].done;
+      saveAll();
+      renderLabs();
+    }
+
+    function addPyq() {
+      const sub = document.getElementById('pyq-subject').value.trim();
+      const text = document.getElementById('pyq-text').value.trim();
+      if (!sub || !text) return;
+      pyqs.unshift({ id: Date.now(), sub, text });
+      document.getElementById('pyq-subject').value = '';
+      document.getElementById('pyq-text').value = '';
+      saveAll();
+      renderPyqs();
+    }
+
+    function deletePyq(id) {
+      pyqs = pyqs.filter(p => p.id !== id);
+      saveAll();
+      renderPyqs();
+    }
+
+    function renderPyqs() {
+      const list = document.getElementById('pyq-list');
+      list.innerHTML = pyqs.map(p => `
+        <div class="glass-card">
+          <div>
+            <div class="card-title">${p.sub}</div>
+            <p style="font-size:0.85rem; margin-top:8px; line-height:1.5; white-space:pre-wrap; color:var(--text-main);">${p.text}</p>
+          </div>
+          <div class="btn-row">
+            <button class="glass-btn absent" onclick="deletePyq(${p.id})">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function saveKey() {
+      const key = document.getElementById('gemini-key').value.trim();
+      localStorage.setItem('rtu_gemini_key', key);
+      document.getElementById('key-status').textContent = key ? '✓ Gemini API key saved locally.' : 'API key cleared.';
+    }
+
+        function saveKey() {
+      const key = document.getElementById('gemini-key').value.trim();
+      localStorage.setItem('rtu_gemini_key', key);
+      document.getElementById('key-status').textContent = key ? '✓ Gemini API key saved locally.' : 'API key cleared.';
+    }
+
+    function exportBackup() {
+      const data = JSON.stringify({ subjects, pyqs, labs }, null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'rtu-companion-backup.json';
+      a.click();
+    }
+
+    async function askGemini(customPrompt) {
+      const key = localStorage.getItem('rtu_gemini_key') || document.getElementById('gemini-key').value.trim();
+      const promptBox = document.getElementById('ai-prompt');
+      const prompt = customPrompt || promptBox.value.trim();
+      const out = document.getElementById('ai-response');
+
+      if (!prompt) return;
+      if (!key) {
+        out.classList.remove('hidden');
+        out.textContent = 'Please paste and save your free Google AI Studio Gemini API key above first.';
+        return;
+      }
+
+      out.classList.remove('hidden');
+      out.textContent = 'Thinking calmly... ✨';
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [{
+                text: `You are a helpful RTU B.Tech 1st Year CSE study assistant for Prince. Answer clearly and concisely for RTU exams:\n\n${prompt}`
+              }]
+            }]
+          })
+        });
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        out.textContent = reply || (data?.error?.message ? `API Error: ${data.error.message}` : 'No response received.');
+      } catch (err) {
+        out.textContent = 'Network error. Check your internet connection and API key.';
+      }
+    }
+
+    function quickAsk() {
+      const input = document.getElementById('quick-ask-input');
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = '';
+      const aiTabBtn = document.querySelectorAll('.seg-btn')[3];
+      switchTab('ai', 'Gemini AI', aiTabBtn);
+      document.getElementById('ai-prompt').value = q;
+      askGemini(q);
+    }
+
+    function switchTab(tab, label, btn) {
+      ['attendance', 'pyq', 'labs', 'ai'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('header-tab-label').textContent = label;
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    updateGreeting();
+    renderAttendance();
+    renderLabs();
+    renderPyqs();
+
+    const savedKey = localStorage.getItem('rtu_gemini_key');
+    if (savedKey) {
+      document.getElementById('gemini-key').value = savedKey;
+      document.getElementById('key-status').textContent = '✓ Gemini API key loaded from browser.';
+    }
+  </script>
+</body>
+</html>
