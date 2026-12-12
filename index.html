@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RTU CSE Companion — Sem 1</title>
+
+  <!-- PWA & Mobile App Meta Tags -->
+  <meta name="theme-color" content="#0f1117" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="RTU CSE" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23e63946'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='190' fill='%23ffffff'%3ERTU%3C/text%3E%3C/svg%3E" />
+
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181b24;
+      --border: #272b38;
+      --text: #e6e8ef;
+      --muted: #949ba8;
+      --accent: #e63946;
+      --accent-soft: rgba(230, 57, 70, 0.15);
+      --ok: #2ec4b6;
+      --warn: #ff9f1c;
+      --danger: #e63946;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--text); padding: 16px; max-width: 900px; margin: 0 auto; }
+
+    header {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 20px;
+    }
+    header h1 { font-size: 1.3rem; letter-spacing: 0.3px; }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .pill { font-size: 0.78rem; color: var(--muted); background: var(--card); padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; }
+    .install-btn {
+      background: var(--accent); color: #fff; border: none; padding: 6px 12px;
+      border-radius: 999px; font-weight: 700; font-size: 0.78rem; cursor: pointer; display: none;
+    }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 20px; overflow-x: auto; }
+    .tab-btn {
+      background: var(--card); color: var(--muted); border: 1px solid var(--border);
+      padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.9rem;
+      transition: 0.15s; white-space: nowrap;
+    }
+    .tab-btn.active { background: var(--accent-soft); color: var(--text); border-color: var(--accent); }
+
+    .summary-bar {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px; margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+    }
+    .stat-card .label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; }
+    .stat-card .val { font-size: 1.45rem; font-weight: 700; margin-top: 4px; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .sub-title { font-weight: 700; font-size: 1rem; line-height: 1.3; }
+    .sub-code { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .badge { font-weight: 700; font-size: 0.95rem; padding: 4px 8px; border-radius: 6px; }
+    .badge.ok { background: rgba(46, 196, 182, 0.15); color: var(--ok); }
+    .badge.danger { background: rgba(230, 57, 70, 0.15); color: var(--danger); }
+
+    .progress-wrap { background: #10131a; height: 8px; border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; transition: width 0.25s ease; }
+
+    .advice { font-size: 0.82rem; color: var(--muted); }
+    .controls { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px solid var(--border); }
+    .counts { font-size: 0.85rem; color: var(--text); }
+    .btn-group { display: flex; gap: 6px; }
+    button.action {
+      border: none; border-radius: 6px; padding: 7px 10px; font-weight: 600; font-size: 0.8rem; cursor: pointer;
+    }
+    .btn-present { background: var(--ok); color: #081c1a; }
+    .btn-absent { background: var(--danger); color: #fff; }
+    .btn-undo { background: #2a2f3d; color: var(--muted); }
+
+    .hidden { display: none; }
+    textarea, input {
+      width: 100%; background: #10131a; border: 1px solid var(--border); color: var(--text);
+      padding: 10px; border-radius: 8px; margin-top: 8px; font-size: 0.9rem;
+    }
+    .primary-btn {
+      background: var(--accent); color: #fff; border: none; padding: 10px 16px;
+      border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <h1>RTU CSE Companion</h1>
+      <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">B.Tech Sem 1 • Offline-First</div>
+    </div>
+    <div class="header-actions">
+      <button id="install-btn" class="install-btn" onclick="triggerInstall()">Install App</button>
+      <span class="pill">Target: 75%</span>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('attendance', this)">Attendance</button>
+    <button class="tab-btn" onclick="switchTab('pyq', this)">PYQ & Notes</button>
+    <button class="tab-btn" onclick="switchTab('ai', this)">Gemini Helper</button>
+  </div>
+
+  <!-- TAB 1: ATTENDANCE -->
+  <section id="tab-attendance">
+    <div class="summary-bar">
+      <div class="stat-card">
+        <div class="label">Overall Attendance</div>
+        <div class="val" id="overall-pct">0%</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Total Classes</div>
+        <div class="val" id="overall-counts">0 / 0</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Below 75%</div>
+        <div class="val" id="low-count" style="color: var(--danger);">0</div>
+      </div>
+    </div>
+    <div class="grid" id="subject-grid"></div>
+  </section>
+
+  <!-- TAB 2: PYQ & NOTES -->
+  <section id="tab-pyq" class="hidden">
+    <div class="card">
+      <div class="sub-title">Unit-Wise PYQ & Lab Checklist</div>
+      <p class="advice">Save important RTU exam questions, C lab programs, or Chemistry practical notes locally.</p>
+      <input type="text" id="pyq-subject" placeholder="Subject & Unit (e.g., Digital Electronics - Unit 2 K-Maps)" />
+      <textarea id="pyq-text" rows="4" placeholder="Paste repeated RTU PYQ or key formula..."></textarea>
+      <button class="primary-btn" onclick="addPyq()">Save Entry</button>
+    </div>
+    <div class="grid" id="pyq-list" style="margin-top: 14px;"></div>
+  </section>
+
+  <!-- TAB 3: GEMINI AI HELPER -->
+  <section id="tab-ai" class="hidden">
+    <div class="card">
+      <div class="sub-title">Free Gemini API Study Assistant</div>
+      <p class="advice">Store your Google AI Studio key locally in your browser to summarize notes or generate RTU 10-mark answers.</p>
+      <input type="password" id="gemini-key" placeholder="Paste AIzaSy... API Key" />
+      <button class="primary-btn" onclick="saveKey()">Save Key Locally</button>
+      <div id="key-status" class="advice" style="margin-top:6px;"></div>
+    </div>
+  </section>
+
+  <script>
+    const DEFAULT_SUBJECTS = [
+      { id: 'c_prog', name: 'Programming for Problem Solving (C)', code: 'Theory + Lab', attended: 0, total: 0, history: [] },
+      { id: 'math', name: 'Engineering Mathematics-I', code: 'Theory', attended: 0, total: 0, history: [] },
+      { id: 'chem', name: 'Engineering Chemistry', code: 'CDLC102 • Theory + Lab', attended: 0, total: 0, history: [] },
+      { id: 'de', name: 'Digital Electronics', code: 'CDLC104 • Theory + Lab', attended: 0, total: 0, history: [] },
+      { id: 'foc', name: 'Fundamentals of Computers', code: 'Theory', attended: 0, total: 0, history: [] },
+      { id: 'cyber', name: 'Cyber Security & Ethical Hacking', code: 'Theory', attended: 0, total: 0, history: [] },
+      { id: 'comm', name: 'Communication Skills', code: 'Theory + Lab', attended: 0, total: 0, history: [] }
+    ];
+
+    let subjects = JSON.parse(localStorage.getItem('rtu_subjects')) || DEFAULT_SUBJECTS;
+    let pyqs = JSON.parse(localStorage.getItem('rtu_pyqs')) || [];
+
+    function saveData() {
+      localStorage.setItem('rtu_subjects', JSON.stringify(subjects));
+      localStorage.setItem('rtu_pyqs', JSON.stringify(pyqs));
+    }
+
+    function calcAdvice(att, tot) {
+      if (tot === 0) return 'No classes logged yet.';
+      const pct = (att / tot) * 100;
+      if (pct >= 75) {
+        const canBunk = Math.floor((att - 0.75 * tot) / 0.75);
+        return canBunk > 0
+          ? `Safe: You can miss ${canBunk} next class${canBunk > 1 ? 'es' : ''}.`
+          : `On the edge: Attend the next class to stay above 75%.`;
+      } else {
+        const need = Math.ceil((0.75 * tot - att) / 0.25);
+        return `Shortage: Attend next ${need} class${need > 1 ? 'es' : ''} straight to hit 75%.`;
+      }
+    }
+
+    function mark(id, isPresent) {
+      const sub = subjects.find(s => s.id === id);
+      if (!sub) return;
+      sub.total += 1;
+      if (isPresent) sub.attended += 1;
+      sub.history.push(isPresent ? 1 : 0);
+      saveData();
+      renderAttendance();
+    }
+
+    function undo(id) {
+      const sub = subjects.find(s => s.id === id);
+      if (!sub || sub.history.length === 0) return;
+      const last = sub.history.pop();
+      sub.total -= 1;
+      sub.attended -= last;
+      saveData();
+      renderAttendance();
+    }
+
+    function renderAttendance() {
+      const grid = document.getElementById('subject-grid');
+      grid.innerHTML = '';
+      let totAtt = 0, totCls = 0, lowCount = 0;
+
+      subjects.forEach(s => {
+        totAtt += s.attended;
+        totCls += s.total;
+        const pct = s.total === 0 ? 100 : Math.round((s.attended / s.total) * 100);
+        const isSafe = pct >= 75;
+        if (s.total > 0 && !isSafe) lowCount++;
+
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <div>
+                <div class="sub-title">${s.name}</div>
+                <div class="sub-code">${s.code}</div>
+              </div>
+              <span class="badge ${isSafe ? 'ok' : 'danger'}">${s.total === 0 ? '--' : pct + '%'}</span>
+            </div>
+            <div class="progress-wrap" style="margin-top:12px;">
+              <div class="progress-fill" style="width:${s.total === 0 ? 0 : pct}%; background:${isSafe ? 'var(--ok)' : 'var(--danger)'};"></div>
+            </div>
+            <div class="advice" style="margin-top:8px;">${calcAdvice(s.attended, s.total)}</div>
+          </div>
+          <div class="controls">
+            <span class="counts">${s.attended} / ${s.total} classes</span>
+            <div class="btn-group">
+              <button class="action btn-present" onclick="mark('${s.id}', true)">+ Present</button>
+              <button class="action btn-absent" onclick="mark('${s.id}', false)">+ Absent</button>
+              <button class="action btn-undo" onclick="undo('${s.id}')">Undo</button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      const overallPct = totCls === 0 ? 0 : Math.round((totAtt / totCls) * 100);
+      document.getElementById('overall-pct').textContent = overallPct + '%';
+      document.getElementById('overall-pct').style.color = overallPct >= 75 || totCls === 0 ? 'var(--ok)' : 'var(--danger)';
+      document.getElementById('overall-counts').textContent = `${totAtt} / ${totCls}`;
+      document.getElementById('low-count').textContent = lowCount;
+    }
+
+    function addPyq() {
+      const sub = document.getElementById('pyq-subject').value.trim();
+      const text = document.getElementById('pyq-text').value.trim();
+      if (!sub || !text) return;
+      pyqs.unshift({ id: Date.now(), sub, text });
+      document.getElementById('pyq-subject').value = '';
+      document.getElementById('pyq-text').value = '';
+      saveData();
+      renderPyqs();
+    }
+
+    function deletePyq(id) {
+      pyqs = pyqs.filter(p => p.id !== id);
+      saveData();
+      renderPyqs();
+    }
+
+    function renderPyqs() {
+      const list = document.getElementById('pyq-list');
+      list.innerHTML = pyqs.map(p => `
+        <div class="card">
+          <div>
+            <div class="sub-title">${p.sub}</div>
+            <p class="advice" style="color:var(--text); margin-top:6px; white-space:pre-wrap;">${p.text}</p>
+          </div>
+          <button class="action btn-undo" style="align-self:flex-end;" onclick="deletePyq(${p.id})">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    function saveKey() {
+      const key = document.getElementById('gemini-key').value.trim();
+      localStorage.setItem('rtu_gemini_key', key);
+      document.getElementById('key-status').textContent = key ? 'API key saved in browser localStorage.' : 'Key cleared.';
+    }
+
+    function switchTab(tab, btn) {
+      ['attendance', 'pyq', 'ai'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    // --- PWA Service Worker & Install Prompt Logic ---
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW registration skipped:', err));
+      });
+    }
+
+    let deferredPrompt;
+    const installBtn = document.getElementById('install-btn');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = 'inline-block';
+    });
+
+    async function triggerInstall() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        installBtn.style.display = 'none';
+      }
+      deferredPrompt = null;
+    }
+
+    window.addEventListener('appinstalled', () => {
+      installBtn.style.display = 'none';
+      deferredPrompt = null;
+    });
+
+    renderAttendance();
+    renderPyqs();
+    const savedKey = localStorage.getItem('rtu_gemini_key');
+    if (savedKey) {
+      document.getElementById('gemini-key').value = savedKey;
+      document.getElementById('key-status').textContent = 'API key loaded from localStorage.';
+    }
+  </script>
+</body>
+</html>
